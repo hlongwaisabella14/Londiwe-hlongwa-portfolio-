@@ -1,0 +1,2717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Londiwe Hlongwa — Public Management &amp; Supply Chain Portfolio</title>
+
+  <!-- Free Fonts: Clash Display & Cabinet Grotesk (Fontshare) + Instrument Serif (Google Fonts) -->
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=cabinet-grotesk@400,500,700,800,900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       01 / DESIGN TOKENS & RESET
+       ========================================================================== */
+    :root {
+      --bg-base: #f1f2f5;
+      --bg-highlight: #fbfbfc;
+      --bg-edge: #e6e8ec;
+
+      --ink: #0d0d0d;
+      --ink-muted: #5c5f66;
+
+      --red: #ff3b1f;
+      --orange: #ff6a1f;
+      --yellow: #ffe23a;
+      --lime: #3fd13f;
+      --green: #2f8f4e;
+      --blue: #2d5bff;
+      --pink: #ff8fc8;
+      --cream: #f4ecdc;
+
+      --font-display: "Clash Display", sans-serif;
+      --font-serif: "Instrument Serif", Georgia, serif;
+      --font-body: "Cabinet Grotesk", sans-serif;
+
+      --row-w: 280px;
+      --row-h: 124px;
+      --row-gap: 6px;
+      --row-pitch: 130px; /* 124px + 6px */
+      --half-gap: 5px;
+      --ring-radius: 454.91px; /* (22 * 130) / (2 * PI) */
+      --ribbon-scale: 1;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 46%, var(--bg-highlight) 0%, var(--bg-base) 54%, var(--bg-edge) 100%);
+      color: var(--ink);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+    }
+
+    button, a {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible, a:focus-visible, dialog:focus-visible {
+      outline: 3px solid var(--ink);
+      outline-offset: 3px;
+    }
+
+    /* ==========================================================================
+       02 / 3D RIBBON STAGE & FLOOR SHADOW
+       ========================================================================== */
+    .stage {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      perspective: 1800px;
+      perspective-origin: 50% 50%;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0;
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .stage.is-ready {
+      opacity: 1;
+    }
+
+    .floor-shadow {
+      position: absolute;
+      bottom: calc(50% - (var(--ring-radius) * var(--ribbon-scale)) - 34px);
+      left: 50%;
+      width: calc(var(--row-w) * var(--ribbon-scale) * 1.18);
+      height: calc(54px * var(--ribbon-scale));
+      transform: translateX(-50%) rotateX(72deg);
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(13, 13, 13, 0.22) 0%, rgba(13, 13, 13, 0.08) 52%, rgba(13, 13, 13, 0) 76%);
+      filter: blur(14px);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .ribbon-tilt {
+      position: relative;
+      width: var(--row-w);
+      height: var(--row-h);
+      transform-style: preserve-3d;
+      transform: scale(var(--ribbon-scale)) rotateZ(-10deg) rotateY(32deg);
+      will-change: transform;
+    }
+
+    .ribbon-rotor {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .ribbon-row {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: var(--row-w);
+      height: var(--row-h);
+      display: flex;
+      gap: var(--half-gap);
+      transform-style: preserve-3d;
+      backface-visibility: visible;
+      -webkit-backface-visibility: visible;
+      will-change: transform, filter;
+    }
+
+    /* Individual Tile Button */
+    .tile {
+      position: relative;
+      flex: 1 1 0;
+      height: 100%;
+      border: 0;
+      border-radius: 10px;
+      padding: 0;
+      overflow: hidden;
+      cursor: pointer;
+      pointer-events: auto;
+      background: #ffffff;
+      text-align: left;
+      backface-visibility: visible;
+      -webkit-backface-visibility: visible;
+      box-shadow: 0 8px 22px rgba(13, 13, 13, 0.11);
+      transition: filter 0.16s ease, box-shadow 0.16s ease, outline-color 0.16s ease;
+    }
+
+    .tile.is-hovered,
+    .tile:focus-visible {
+      filter: brightness(1.08) !important;
+      outline: 4px solid var(--ink);
+      outline-offset: -2px;
+      box-shadow: 0 14px 30px rgba(13, 13, 13, 0.24);
+      z-index: 5;
+    }
+
+    .poster-surface {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ==========================================================================
+       03 / TEN POSTER STYLES (SMALL TILES & POP-UP CARDS)
+       ========================================================================== */
+    /* 1. Type Stack */
+    .p-typestack {
+      background: var(--ink);
+      justify-content: space-between;
+      padding: 6px 8px;
+    }
+    .ts-line {
+      font-family: var(--font-display);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 16px;
+      line-height: 0.92;
+      letter-spacing: -0.03em;
+      white-space: nowrap;
+    }
+    .ts-line:nth-child(1) { color: #ffffff; transform: translateX(0px); }
+    .ts-line:nth-child(2) { color: transparent; -webkit-text-stroke: 0.9px rgba(255, 255, 255, 0.85); transform: translateX(8px); }
+    .ts-line:nth-child(3) { color: #ffffff; transform: translateX(15px); }
+    .ts-line:nth-child(4) { color: transparent; -webkit-text-stroke: 0.9px rgba(255, 255, 255, 0.85); transform: translateX(22px); }
+    .ts-dot {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    /* 2. Flame Bars */
+    .p-flame {
+      background:
+        linear-gradient(180deg, #0d0d0d 0%, rgba(13, 13, 13, 0.12) 26%, rgba(13, 13, 13, 0.15) 72%, #0d0d0d 100%),
+        repeating-linear-gradient(
+          90deg,
+          #0d0d0d 0px,
+          #2d5bff 12px,
+          #ff8fc8 24px,
+          #f4ecdc 36px,
+          #ffe23a 48px,
+          #ff6a1f 60px,
+          #0d0d0d 76px
+        );
+      justify-content: space-between;
+      padding: 8px 10px;
+      color: #ffffff;
+    }
+    .fl-top {
+      font-family: var(--font-body);
+      font-weight: 800;
+      font-size: 8.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+    }
+    .fl-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 20px;
+      line-height: 0.96;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+    }
+
+    /* 3. Sticker Pattern */
+    .p-stickers {
+      background: #e9ecf1;
+      align-items: center;
+      justify-content: center;
+    }
+    .sticker-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .st-pill {
+      position: relative;
+      z-index: 2;
+      background: var(--ink);
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+    }
+
+    /* 4. Event Poster */
+    .p-event {
+      padding: 0;
+    }
+    .ev-bar {
+      background: var(--yellow);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-weight: 800;
+      font-size: 8px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1.5px solid var(--ink);
+    }
+    .ev-body {
+      flex: 1;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1px;
+    }
+    .ev-line {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 14.5px;
+      line-height: 0.98;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+    }
+    .ev-line:nth-child(odd) { color: var(--ink); }
+    .ev-line:nth-child(even) { color: #ffffff; }
+
+    /* 5. Brand Block */
+    .p-brand {
+      background: var(--cream);
+    }
+    .br-top {
+      height: 58%;
+      padding: 6px 9px;
+      display: flex;
+      align-items: center;
+      border-bottom: 1.5px solid var(--ink);
+    }
+    .br-word {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 24px;
+      line-height: 0.9;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+      color: #ffffff;
+      -webkit-text-stroke: 1px var(--ink);
+      text-shadow: 2px 2px 0 var(--ink);
+    }
+    .br-bottom {
+      flex: 1;
+      padding: 5px 9px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .br-kicker {
+      font-size: 7.5px;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+    .br-serif {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 15px;
+      line-height: 1.05;
+      color: var(--ink);
+    }
+
+    /* 6. Photo Tile */
+    .p-photo {
+      background: #1d1f24;
+    }
+    .photo-art {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .ph-grad {
+      position: relative;
+      z-index: 2;
+      margin-top: auto;
+      padding: 18px 9px 7px;
+      background: linear-gradient(180deg, rgba(13, 13, 13, 0) 0%, rgba(13, 13, 13, 0.86) 100%);
+      color: #ffffff;
+    }
+    .ph-tag {
+      font-size: 7.5px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--yellow);
+    }
+    .ph-cap {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 13px;
+      line-height: 1.05;
+    }
+
+    /* 7. Serif Card */
+    .p-serif {
+      padding: 9px 11px;
+      justify-content: space-between;
+      color: var(--ink);
+    }
+    .sr-label {
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(13, 13, 13, 0.68);
+    }
+    .sr-title {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 27px;
+      line-height: 0.96;
+      color: var(--ink);
+    }
+
+    /* 8. Big Number */
+    .p-number {
+      padding: 8px 10px;
+      justify-content: space-between;
+      color: #ffffff;
+    }
+    .num-big {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 46px;
+      line-height: 0.86;
+      letter-spacing: -0.04em;
+    }
+    .num-label {
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.92;
+    }
+
+    /* 9. Ticket */
+    .p-ticket {
+      background: var(--yellow);
+      padding: 6px;
+      color: var(--ink);
+    }
+    .tk-inner {
+      width: 100%;
+      height: 100%;
+      border: 1.5px dashed var(--ink);
+      border-radius: 6px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .tk-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .tk-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 17px;
+      line-height: 0.96;
+      text-transform: uppercase;
+    }
+
+    /* 10. Skill Tags */
+    .p-skills {
+      background: var(--ink);
+      padding: 8px;
+      justify-content: center;
+    }
+    .sk-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .sk-pill {
+      font-size: 8.5px;
+      font-weight: 700;
+      line-height: 1;
+      padding: 4px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      white-space: nowrap;
+    }
+    .sk-pill:nth-child(3n) {
+      background: var(--yellow);
+      color: var(--ink);
+    }
+
+    /* ==========================================================================
+       04 / EDITORIAL MAGAZINE FRAME (FIXED 3-COLUMN OVERLAY)
+       ========================================================================== */
+    .frame {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr);
+      grid-template-rows: auto 1fr auto auto;
+      padding: 24px 32px 22px;
+    }
+
+    .frame-item {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .frame.is-loaded .frame-item {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .frame.is-loaded .stagger-1 { transition-delay: 0.06s; }
+    .frame.is-loaded .stagger-2 { transition-delay: 0.14s; }
+    .frame.is-loaded .stagger-3 { transition-delay: 0.22s; }
+    .frame.is-loaded .stagger-4 { transition-delay: 0.30s; }
+
+    /* Top Row */
+    .top-left {
+      grid-column: 1;
+      grid-row: 1;
+      display: flex;
+      align-items: center;
+      pointer-events: auto;
+    }
+
+    .logo-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      height: 26px;
+    }
+
+    .logo-mark {
+      height: 26px;
+      width: auto;
+      display: block;
+    }
+
+    .top-center {
+      grid-column: 2;
+      grid-row: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .top-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--ink-muted);
+    }
+
+    .top-right {
+      grid-column: 3;
+      grid-row: 1;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 22px;
+      pointer-events: auto;
+    }
+
+    .nav-btn {
+      position: relative;
+      background: none;
+      border: 0;
+      padding: 4px 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .nav-btn::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 2px;
+      background: var(--ink);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .nav-btn:hover::after,
+    .nav-btn:focus-visible::after {
+      transform: scaleX(1);
+    }
+
+    .talk-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--ink);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 999px;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .talk-pill:hover,
+    .talk-pill:focus-visible {
+      background: var(--red);
+      transform: translateY(-1px);
+    }
+
+    /* Bottom Left Editorial Block */
+    .bottom-left {
+      grid-column: 1;
+      grid-row: 3;
+      align-self: end;
+      pointer-events: auto;
+      max-width: 440px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 3px rgba(47, 143, 78, 0.2);
+    }
+
+    .hero-heading {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: clamp(34px, 3.5vw, 58px);
+      line-height: 0.98;
+      letter-spacing: -0.04em;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+
+    .serif-accent {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 400;
+      color: var(--red);
+      letter-spacing: -0.01em;
+    }
+
+    .hero-sub {
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+      max-width: 390px;
+    }
+
+    .hero-stats {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: 0.01em;
+    }
+
+    /* Bottom Right Live "NOW PASSING" Index */
+    .bottom-right {
+      grid-column: 3;
+      grid-row: 3;
+      align-self: end;
+      justify-self: end;
+      text-align: right;
+      pointer-events: auto;
+      max-width: 360px;
+    }
+
+    .now-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 2px;
+    }
+
+    .now-counter {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: clamp(64px, 7vw, 112px);
+      line-height: 0.9;
+      letter-spacing: -0.04em;
+      color: var(--ink);
+    }
+
+    .now-total {
+      font-size: 0.34em;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0;
+      margin-left: 2px;
+    }
+
+    .now-meta {
+      margin-top: 8px;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .now-meta.is-swapping {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    .now-project-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+      background: none;
+      border: 0;
+      padding: 0;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 19px;
+      color: var(--ink);
+      cursor: pointer;
+      text-align: right;
+    }
+
+    .now-project-btn:hover {
+      color: var(--red);
+    }
+
+    .now-desc {
+      font-size: 13px;
+      line-height: 1.38;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    /* Footer Row */
+    .footer-left,
+    .footer-center,
+    .footer-right {
+      grid-row: 4;
+      align-self: end;
+      padding-top: 14px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .footer-left { grid-column: 1; text-align: left; }
+    .footer-center { grid-column: 2; text-align: center; }
+    .footer-right { grid-column: 3; text-align: right; }
+
+    /* ==========================================================================
+       05 / CURSOR-FOLLOWING HOVER POP-UP CARD
+       ========================================================================== */
+    .hover-card {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 300px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 12px;
+      box-shadow: 0 24px 60px rgba(13, 13, 13, 0.2), 0 4px 16px rgba(13, 13, 13, 0.08);
+      z-index: 40;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(-9999px, -9999px, 0) scale(0.92);
+      transition: opacity 0.16s ease, transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .hover-card.is-visible {
+      opacity: 1;
+    }
+
+    .hc-poster {
+      width: 100%;
+      height: 120px;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 11px;
+    }
+
+    .hc-poster .ts-line { font-size: 21px; }
+    .hc-poster .fl-title { font-size: 24px; }
+    .hc-poster .br-word { font-size: 30px; }
+    .hc-poster .sr-title { font-size: 34px; }
+    .hc-poster .num-big { font-size: 56px; }
+    .hc-poster .ev-line { font-size: 18px; }
+    .hc-poster .tk-title { font-size: 22px; }
+    .hc-poster .sk-pill { font-size: 10px; padding: 5px 9px; }
+
+    .hc-kicker {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 3px;
+    }
+
+    .hc-title {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 26px;
+      line-height: 1.04;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .hc-desc {
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--ink-muted);
+      margin-bottom: 12px;
+    }
+
+    .hc-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--yellow);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    /* ==========================================================================
+       06 / NATIVE <DIALOG> MODALS
+       ========================================================================== */
+    dialog {
+      margin: auto;
+      width: min(620px, calc(100vw - 32px));
+      max-height: calc(100vh - 40px);
+      border: 0;
+      border-radius: 24px;
+      padding: 0;
+      background: #ffffff;
+      color: var(--ink);
+      box-shadow: 0 30px 90px rgba(13, 13, 13, 0.28);
+      overflow: hidden;
+      flex-direction: column;
+    }
+
+    dialog[open] {
+      display: flex;
+      animation: dialogPop 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    dialog::backdrop {
+      background: rgba(13, 13, 13, 0.46);
+      backdrop-filter: blur(4px);
+    }
+
+    @keyframes dialogPop {
+      from {
+        opacity: 0;
+        transform: scale(0.95) translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .dlg-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 22px;
+      border-bottom: 1px solid #eceef2;
+    }
+
+    .dlg-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .dlg-x {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid #dfe2e8;
+      background: var(--bg-base);
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .dlg-x:hover {
+      background: var(--ink);
+      color: #ffffff;
+    }
+
+    .dlg-body {
+      padding: 22px;
+      overflow-y: auto;
+    }
+
+    .dlg-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 14px 22px;
+      border-top: 1px solid #eceef2;
+      background: #fafbfc;
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      border: 1px solid #d5d9e0;
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-base);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--ink);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 0;
+      cursor: pointer;
+      transition: background-color 0.18s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--red);
+    }
+
+    /* Project Showcase Modal Content */
+    .proj-poster-wrap {
+      width: 100%;
+      height: 156px;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 18px;
+      border: 1px solid rgba(13, 13, 13, 0.08);
+    }
+
+    .proj-poster-wrap .ts-line { font-size: 27px; }
+    .proj-poster-wrap .fl-title { font-size: 32px; }
+    .proj-poster-wrap .br-word { font-size: 38px; }
+    .proj-poster-wrap .sr-title { font-size: 42px; }
+    .proj-poster-wrap .num-big { font-size: 68px; }
+    .proj-poster-wrap .ev-line { font-size: 22px; }
+    .proj-poster-wrap .tk-title { font-size: 28px; }
+    .proj-poster-wrap .sk-pill { font-size: 11px; padding: 6px 10px; }
+
+    .proj-title {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 32px;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .proj-summary {
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--ink-muted);
+      margin-bottom: 16px;
+    }
+
+    .proj-highlight {
+      background: var(--bg-base);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .proj-highlight strong {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .proj-deliverables {
+      list-style: none;
+      display: grid;
+      gap: 6px;
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+
+    .proj-deliverables li::before {
+      content: "→ ";
+      font-weight: 700;
+      color: var(--red);
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .meta-tag {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--bg-base);
+      color: var(--ink);
+    }
+
+    /* Work Index List */
+    .work-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .work-item {
+      display: grid;
+      grid-template-columns: 42px 1fr auto;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      text-align: left;
+      background: var(--bg-base);
+      border: 1px solid transparent;
+      border-radius: 14px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .work-item:hover {
+      background: #ffffff;
+      border-color: var(--ink);
+      transform: translateX(3px);
+    }
+
+    .work-num {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--ink-muted);
+    }
+
+    .work-name {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 17px;
+      color: var(--ink);
+    }
+
+    .work-sub {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .work-arrow {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    /* About / CV Dialog */
+    .about-lead {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 26px;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .about-p {
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--ink-muted);
+      margin-bottom: 16px;
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .about-box {
+      background: var(--bg-base);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .about-box-num {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 28px;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .about-box-lbl {
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .about-section-title {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+
+    .edu-card {
+      background: var(--bg-base);
+      border-radius: 14px;
+      padding: 13px 15px;
+      margin-bottom: 10px;
+    }
+
+    .edu-card-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .edu-years {
+      font-size: 12px;
+      color: var(--red);
+      white-space: nowrap;
+    }
+
+    .edu-school {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-top: 2px;
+      margin-bottom: 5px;
+    }
+
+    .edu-detail {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--ink-muted);
+    }
+
+    .ref-card {
+      background: var(--cream);
+      border-radius: 14px;
+      padding: 13px 15px;
+      margin-bottom: 18px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .ref-name {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--ink);
+    }
+
+    .ref-role {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .ref-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .about-email {
+      display: inline-block;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(20px, 3.6vw, 28px);
+      color: var(--red);
+      text-decoration: none;
+      line-height: 1.15;
+      margin-bottom: 8px;
+      word-break: break-word;
+    }
+
+    .about-email:hover {
+      text-decoration: underline;
+    }
+
+    .about-contact-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+
+    .about-credit {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    /* ==========================================================================
+       07 / PHONE RESPONSIVE LAYOUT (<= 768px)
+       ========================================================================== */
+    @media (max-width: 768px) {
+      .frame {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto auto 1fr auto auto;
+        padding: 16px 18px 14px;
+      }
+
+      .top-left {
+        grid-column: 1;
+        grid-row: 1;
+      }
+
+      .top-center,
+      .hero-sub,
+      .hero-stats,
+      #nav-about-btn,
+      .footer-left,
+      .footer-right {
+        display: none;
+      }
+
+      .top-right {
+        grid-column: 2;
+        grid-row: 1;
+        gap: 12px;
+      }
+
+      .talk-pill {
+        padding: 7px 13px;
+        font-size: 13px;
+      }
+
+      .bottom-left {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        align-self: start;
+        max-width: 100%;
+        margin-top: 10px;
+      }
+
+      .status-badge {
+        margin-bottom: 6px;
+        font-size: 10px;
+      }
+
+      .hero-heading {
+        font-size: clamp(28px, 8.4vw, 36px);
+        line-height: 1.0;
+        margin-bottom: 0;
+      }
+
+      .bottom-right {
+        grid-column: 1 / -1;
+        grid-row: 4;
+        justify-self: start;
+        text-align: left;
+        max-width: 100%;
+      }
+
+      .now-counter-wrap {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+      }
+
+      .now-counter {
+        font-size: 52px;
+      }
+
+      .now-project-btn {
+        justify-content: flex-start;
+        font-size: 17px;
+      }
+
+      .footer-center {
+        grid-column: 1 / -1;
+        grid-row: 5;
+        text-align: center;
+        padding-top: 8px;
+        font-size: 10.5px;
+      }
+
+      .hover-card {
+        display: none !important;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .stage,
+      .frame-item,
+      .hover-card,
+      dialog[open] {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 3D Endless Ribbon Stage -->
+  <main class="stage" id="stage" aria-label="Interactive 3D Portfolio Ribbon">
+    <div class="floor-shadow" id="floor-shadow" aria-hidden="true"></div>
+    <div class="ribbon-tilt" id="ribbon-tilt">
+      <div class="ribbon-rotor" id="ribbon-rotor"></div>
+    </div>
+  </main>
+
+  <!-- Fixed Editorial Magazine Frame -->
+  <header class="frame" id="frame">
+    <!-- Top Row -->
+    <div class="top-left frame-item stagger-1">
+      <a href="#top" class="logo-link" id="logo-home-link" aria-label="Londiwe Hlongwa Home">
+        <img src="logo.png" alt="Londiwe Hlongwa" class="logo-mark" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+        <span style="display:none; font-family:var(--font-display); font-weight:700; font-size:20px; letter-spacing:-0.03em; color:#0d0d0d;">londiwe</span>
+      </a>
+    </div>
+
+    <div class="top-center frame-item stagger-1">
+      <span class="top-label">PORTFOLIO ©2026 · PUBLIC &amp; SUPPLY CHAIN</span>
+    </div>
+
+    <nav class="top-right frame-item stagger-1" aria-label="Primary Navigation">
+      <button type="button" class="nav-btn" id="nav-work-btn">Work</button>
+      <button type="button" class="nav-btn" id="nav-about-btn">About</button>
+      <a href="mailto:hlongwalondiwe14@gmail.com" class="talk-pill" id="nav-talk-link">Let's talk ↗</a>
+    </nav>
+
+    <!-- Bottom Left Editorial Intro -->
+    <section class="bottom-left frame-item stagger-2" aria-label="Introduction">
+      <div class="status-badge">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>OPEN FOR OPPORTUNITIES · UMLAZI, DURBAN</span>
+      </div>
+
+      <h1 class="hero-heading">
+        Hi, I'm Londiwe Isabella Hlongwa,<br />
+        a <span class="serif-accent">Public Management graduate</span><br />
+        with a curious mind.
+      </h1>
+
+      <p class="hero-sub">
+        Londiwe Isabella Hlongwa · Public Management &amp; Supply Chain Management candidate at Mangosuthu University of Technology (2023–2026) · J1264 Cilo Avenue, Umlazi, Durban.
+      </p>
+
+      <p class="hero-stats">
+        Public Management · Supply Chain Management · 11 Core Pillars.
+      </p>
+    </section>
+
+    <!-- Bottom Right Live "NOW PASSING" Index -->
+    <section class="bottom-right frame-item stagger-3" aria-live="polite" aria-label="Currently Passing Project">
+      <div class="now-counter-wrap">
+        <div class="now-label">NOW PASSING</div>
+        <div class="now-counter">
+          <span id="now-index">01</span><span class="now-total">/11</span>
+        </div>
+      </div>
+
+      <div class="now-meta" id="now-meta">
+        <button type="button" class="now-project-btn" id="now-project-btn">
+          <span id="now-title">Public management</span> <span>↗</span>
+        </button>
+        <p class="now-desc" id="now-desc">
+          Public administration, transparent service delivery, and governance frameworks.
+        </p>
+      </div>
+    </section>
+
+    <!-- Footer Row -->
+    <footer class="footer-left frame-item stagger-4">© 2026 LONDIWE HLONGWA</footer>
+    <div class="footer-center frame-item stagger-4" id="footer-hint">DRAG to spin · HOVER to peek · CLICK to open</div>
+    <div class="footer-right frame-item stagger-4">UMLAZI, DURBAN · SA</div>
+  </header>
+
+  <!-- Cursor-Following Hover Pop-up Card -->
+  <aside class="hover-card" id="hover-card" aria-hidden="true">
+    <div class="hc-poster" id="hc-poster"></div>
+    <div class="hc-kicker" id="hc-kicker">ITEM 01</div>
+    <div class="hc-title" id="hc-title">Public management</div>
+    <div class="hc-desc" id="hc-desc">Public administration, transparent service delivery, and governance frameworks.</div>
+    <div class="hc-pill" id="hc-pill">Click to open the build ↗</div>
+  </aside>
+
+  <!-- ==========================================================================
+       NATIVE <DIALOG> MODALS
+       ========================================================================== -->
+
+  <!-- 1. Project / Competency Showcase Dialog -->
+  <dialog id="project-dialog" aria-labelledby="dlg-proj-title">
+    <div class="dlg-header">
+      <span class="dlg-kicker" id="dlg-proj-kicker">ITEM 01 / 11</span>
+      <button type="button" class="dlg-x" data-close-dialog aria-label="Close dialog">✕</button>
+    </div>
+    <div class="dlg-body">
+      <div class="proj-poster-wrap" id="dlg-proj-poster"></div>
+      <h2 class="proj-title" id="dlg-proj-title">Public management</h2>
+      <p class="proj-summary" id="dlg-proj-summary"></p>
+      <div class="proj-highlight">
+        <strong>CV Evidence &amp; Key Deliverables</strong>
+        <ul class="proj-deliverables" id="dlg-proj-deliverables"></ul>
+      </div>
+      <div class="tag-row" id="dlg-proj-tags"></div>
+    </div>
+    <div class="dlg-footer">
+      <button type="button" class="btn-secondary" id="dlg-view-all-btn">View All 11 Items</button>
+      <a href="mailto:hlongwalondiwe14@gmail.com" class="btn-primary" id="dlg-proj-action">Open the build ↗</a>
+    </div>
+  </dialog>
+
+  <!-- 2. Projects & Competencies Index Dialog (All 11 Items) -->
+  <dialog id="work-dialog" aria-labelledby="dlg-work-title">
+    <div class="dlg-header">
+      <span class="dlg-kicker" id="dlg-work-title">WORK &amp; MODULES INDEX · 11 ITEMS</span>
+      <button type="button" class="dlg-x" data-close-dialog aria-label="Close Projects Index">✕</button>
+    </div>
+    <div class="dlg-body">
+      <div class="work-list" id="work-list"></div>
+    </div>
+    <div class="dlg-footer">
+      <button type="button" class="btn-secondary" data-close-dialog>Close</button>
+    </div>
+  </dialog>
+
+  <!-- 3. About & Comprehensive CV Dialog -->
+  <dialog id="about-dialog" aria-labelledby="dlg-about-title">
+    <div class="dlg-header">
+      <span class="dlg-kicker" id="dlg-about-title">CURRICULUM VITAE · LONDIWE HLONGWA</span>
+      <button type="button" class="dlg-x" data-close-dialog aria-label="Close CV Dialog">✕</button>
+    </div>
+    <div class="dlg-body">
+      <h2 class="about-lead">
+        Public Management &amp; Supply Chain Candidate
+      </h2>
+      <p class="about-p">
+        Detail-oriented Public Management and Supply Chain Management final-year student equipped with strong analytical, administrative, and digital skills suited for global remote roles. Highly organized with a proven track record in academic research, financial process oversight, and procurement compliance. Adept at working independently in fast-paced environments, prioritizing tasks, and leveraging cloud collaboration tools to drive operational efficiency and transparent service delivery.
+      </p>
+
+      <div class="about-grid">
+        <div class="about-box">
+          <div class="about-box-num">2026</div>
+          <div class="about-box-lbl">MUT Diploma · 2023–2026</div>
+        </div>
+        <div class="about-box">
+          <div class="about-box-num">11</div>
+          <div class="about-box-lbl">Core Pillars &amp; Credentials</div>
+        </div>
+      </div>
+
+      <div class="about-section-title">Education &amp; Credentials</div>
+      <div class="edu-card">
+        <div class="edu-card-top">
+          <span class="edu-degree">Diploma in Public Management</span>
+          <span class="edu-years">2023 – 2026</span>
+        </div>
+        <div class="edu-school">Mangosuthu University of Technology</div>
+        <div class="edu-detail">
+          <strong>Majors:</strong> Supply Chain Management &amp; Public Management.<br />
+          <strong>Key Modules:</strong> Supply Chain Management, Public Finance, Fundamentals of Research, End User Computing, Public Management. Demonstrated solid grasp of procurement cycles, budget management, asset tracking, and statutory compliance.
+        </div>
+      </div>
+
+      <div class="edu-card" style="margin-bottom: 18px;">
+        <div class="edu-card-top">
+          <span class="edu-degree">National Senior Certificate (Matric)</span>
+          <span class="edu-years">2018 – 2022</span>
+        </div>
+        <div class="edu-school">KwaMgaga High School</div>
+        <div class="edu-detail">
+          <strong>Major Subjects:</strong> Mathematics, Life Sciences, Physical Sciences, Geography.
+        </div>
+      </div>
+
+      <div class="about-section-title">Work Process</div>
+      <p class="about-p">
+        Research, audit, structure, deliver. Precision in every public service workflow.
+      </p>
+
+      <div class="about-section-title">Remote Capabilities &amp; Professional Skills</div>
+      <div class="tag-row" style="margin-bottom: 18px;">
+        <span class="meta-tag">MS Office Suite (Excel, Word)</span>
+        <span class="meta-tag">Google Workspace</span>
+        <span class="meta-tag">Virtual Communications (Teams, Zoom, Blackboard)</span>
+        <span class="meta-tag">Async Collaboration Tools</span>
+        <span class="meta-tag">Written &amp; Verbal Communication</span>
+        <span class="meta-tag">Problem-Solving &amp; Critical Thinking</span>
+        <span class="meta-tag">Time Management &amp; Punctuality</span>
+        <span class="meta-tag">Adaptability &amp; Fast Learner</span>
+        <span class="meta-tag">Team Collaboration</span>
+        <span class="meta-tag">Emotional Intelligence</span>
+      </div>
+
+      <div class="about-section-title">Academic Reference</div>
+      <div class="ref-card">
+        <div class="ref-name">Fezile Hlongwa</div>
+        <div class="ref-role">Tutor: Public Finance · Mangosuthu University of Technology</div>
+        <div class="ref-links">
+          <a href="mailto:fezilepenenelope4@gmail.com" style="text-decoration: underline;">fezilepenenelope4@gmail.com</a>
+          <span>·</span>
+          <a href="tel:+27748137800">+27 74 813 7800</a>
+        </div>
+      </div>
+
+      <div class="about-section-title">Direct Contact &amp; Location</div>
+      <a href="mailto:hlongwalondiwe14@gmail.com" class="about-email">hlongwalondiwe14@gmail.com</a>
+      <div class="about-contact-row">
+        <a href="tel:+27714955045">+27 71 495 5045</a>
+        <span>·</span>
+        <span>J1264 Cilo Avenue Umlazi, Durban South Africa</span>
+        <span>·</span>
+        <a href="https://www.linkedin.com/search/results/all/?keywords=Londiwe%20Hlongwa" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">LinkedIn: Londiwe Hlongwa ↗</a>
+      </div>
+      <div class="about-credit">Londiwe Hlongwa · Public Management &amp; Supply Chain Portfolio ©2026</div>
+    </div>
+    <div class="dlg-footer">
+      <button type="button" class="btn-secondary" data-close-dialog>Close</button>
+      <a href="mailto:hlongwalondiwe14@gmail.com" class="btn-primary">Email Londiwe ↗</a>
+    </div>
+  </dialog>
+
+  <script>
+    /* ==========================================================================
+       01 / LONDIWE HLONGWA CV DATA & CONSTANTS
+       ========================================================================== */
+    const EMAIL = "hlongwalondiwe14@gmail.com";
+
+    const PROJECTS = [
+      {
+        id: "p01",
+        num: "01",
+        category: "ITEM 01",
+        title: "Public management",
+        shortDesc: "Public administration, transparent service delivery, and governance frameworks.",
+        summary: "Public administration, transparent service delivery, and governance frameworks grounded in Londiwe Hlongwa's Diploma in Public Management at Mangosuthu University of Technology.",
+        deliverables: [
+          "Analyzed public sector administrative structures and transparent service delivery mechanisms.",
+          "Applied public governance frameworks to support operational accountability and institutional efficiency.",
+          "Prepared structured administrative correspondence and governance documentation."
+        ],
+        tags: ["Public management", "Service Delivery", "Governance Frameworks", "Public Administration"]
+      },
+      {
+        id: "p02",
+        num: "02",
+        category: "ITEM 02",
+        title: "Supply chain management",
+        shortDesc: "Procurement cycles, compliance auditing, and bottleneck analysis.",
+        summary: "Procurement cycles, compliance auditing, and bottleneck analysis applied to public sector supply chain flows during academic research and coursework.",
+        deliverables: [
+          "Applied supply chain frameworks to evaluate procurement cycles and audit compliance.",
+          "Identified bottlenecks across acquisition steps and proposed practical workflow refinements.",
+          "Organized procurement findings into clear spreadsheets and structured reports."
+        ],
+        tags: ["Supply chain management", "Procurement Cycles", "Compliance Auditing", "Bottleneck Analysis"]
+      },
+      {
+        id: "p03",
+        num: "03",
+        category: "ITEM 03",
+        title: "public finance",
+        shortDesc: "Financial accountability, resource allocation, and budget oversight.",
+        summary: "Financial accountability, resource allocation, and budget oversight developed through MUT's Public Finance module and academic research.",
+        deliverables: [
+          "Researched public sector financial accountability and resource allocation methods.",
+          "Examined budget management and financial process oversight within public institutions.",
+          "Collaborated on structured financial research reports and virtual presentations."
+        ],
+        tags: ["public finance", "Financial Accountability", "Resource Allocation", "Budget Oversight"]
+      },
+      {
+        id: "p04",
+        num: "04",
+        category: "ITEM 04",
+        title: "end user computing",
+        shortDesc: "Digital productivity, structured spreadsheets, and administrative reporting.",
+        summary: "Digital productivity, structured spreadsheets, and administrative reporting honed in End User Computing and daily office workflows.",
+        deliverables: [
+          "Built structured data spreadsheets and tracking sheets for administrative and research tasks.",
+          "Formatted clear, organized reports and official documents with strong attention to detail.",
+          "Utilized cloud productivity and Google Workspace tools for smooth file management."
+        ],
+        tags: ["end user computing", "Digital Productivity", "Structured Spreadsheets", "Administrative Reporting"]
+      },
+      {
+        id: "p05",
+        num: "05",
+        category: "ITEM 05",
+        title: "remote collaboration",
+        shortDesc: "Cloud teamwork, async coordination, and virtual presentations.",
+        summary: "Cloud teamwork, async coordination, and virtual presentations suited for distributed and remote teams across time zones.",
+        deliverables: [
+          "Collaborated with peers in remote and hybrid team settings to draft reports.",
+          "Coordinated deliverables asynchronously while maintaining punctuality and clear updates.",
+          "Delivered structured virtual presentations across online meeting platforms."
+        ],
+        tags: ["remote collaboration", "Cloud Teamwork", "Async Coordination", "Virtual Presentations"]
+      },
+      {
+        id: "p06",
+        num: "06",
+        category: "ITEM 06",
+        title: "Microsoft Office",
+        shortDesc: "Word reports, Excel data spreadsheets, and structured documentation.",
+        summary: "Word reports, Excel data spreadsheets, and structured documentation supporting analytical and administrative workflows.",
+        deliverables: [
+          "Created data spreadsheets and organized tables in Microsoft Excel.",
+          "Drafted structured academic and administrative reports in Microsoft Word.",
+          "Prepared clean documentation ready for review, compliance checks, and sharing."
+        ],
+        tags: ["Microsoft Office", "Word Reports", "Excel Spreadsheets", "Documentation"]
+      },
+      {
+        id: "p07",
+        num: "07",
+        category: "ITEM 07",
+        title: "Teams",
+        shortDesc: "Virtual meetings, remote/hybrid collaboration, and LMS/communication tools (Teams, Zoom, Blackboard).",
+        summary: "Virtual meetings, remote/hybrid collaboration, and LMS/communication tools (Teams, Zoom, Blackboard) for seamless communication and coursework delivery.",
+        deliverables: [
+          "Participated in virtual meetings, group sessions, and presentations via Microsoft Teams and Zoom.",
+          "Managed coursework, submissions, and academic resources on Blackboard.",
+          "Maintained clear verbal and written communication across remote and hybrid workflows."
+        ],
+        tags: ["Teams", "Zoom", "Blackboard", "Remote/Hybrid Collaboration"]
+      },
+      {
+        id: "p08",
+        num: "08",
+        category: "ITEM 08",
+        title: "Fundamentals of Research",
+        shortDesc: "Academic research design, analysis, and evidence-based reporting.",
+        summary: "Academic research design, analysis, and evidence-based reporting built through MUT's Fundamentals of Research module.",
+        deliverables: [
+          "Structured research inquiries and gathered credible evidence for public management topics.",
+          "Applied critical thinking and analytical evaluation to interpret findings.",
+          "Synthesized evidence into clear, well-organized written reports."
+        ],
+        tags: ["Fundamentals of Research", "Research Design", "Analysis", "Evidence-Based Reporting"]
+      },
+      {
+        id: "p09",
+        num: "09",
+        category: "ITEM 09",
+        title: "Project management",
+        shortDesc: "Task prioritization, operational planning, and structured execution.",
+        summary: "Task prioritization, operational planning, and structured execution across academic projects, group assignments, and administrative deadlines.",
+        deliverables: [
+          "Prioritized multi-step tasks and milestones to meet deadlines consistently.",
+          "Planned and coordinated group research and reporting deliverables reliably.",
+          "Adapted quickly in fast-paced environments with strong time management and punctuality."
+        ],
+        tags: ["Project management", "Task Prioritization", "Operational Planning", "Structured Execution"]
+      },
+      {
+        id: "p10",
+        num: "10",
+        category: "ITEM 10",
+        title: "MUT diploma 2026",
+        shortDesc: "Diploma in Public Management (2023-2026) at Mangosuthu University of Technology.",
+        summary: "Diploma in Public Management (2023-2026) at Mangosuthu University of Technology, majoring in Supply Chain Management & Public Management.",
+        deliverables: [
+          "Diploma in Public Management (2023–2026) at Mangosuthu University of Technology.",
+          "Majors: Supply Chain Management & Public Management.",
+          "Key Modules: Supply Chain Management, Public Finance, Fundamentals of Research, End User Computing, Public Management."
+        ],
+        tags: ["MUT diploma 2026", "Mangosuthu University of Technology", "2023–2026", "Public & Supply Chain Mgmt"]
+      },
+      {
+        id: "p11",
+        num: "11",
+        category: "ITEM 11",
+        title: "Research Credentials",
+        shortDesc: "Public Finance & Administrative Research and Supply Chain academic projects.",
+        summary: "Public Finance & Administrative Research and Supply Chain academic projects demonstrating analytical rigor, compliance awareness, and collaborative reporting.",
+        deliverables: [
+          "Supply Chain & Procurement Analysis: analyzed public sector procurement flows, audited compliance, and identified bottlenecks.",
+          "Public Finance & Administrative Research: researched financial accountability and resource allocation methods.",
+          "Produced structured reports, data spreadsheets, and virtual team presentations."
+        ],
+        tags: ["Research Credentials", "Supply Chain Project", "Public Finance Research", "Academic Projects"]
+      }
+    ];
+
+    /* Special non-project info tiles mixed along the 22-row ribbon */
+    const SPECIAL_TILES = {
+      about: {
+        kind: "about",
+        kicker: "PROFESSIONAL PROFILE",
+        title: "Londiwe Hlongwa",
+        desc: "Detail-oriented Public Management and Supply Chain Management final-year student at MUT equipped with strong analytical, administrative, and digital skills.",
+        cta: "Click to read full CV"
+      },
+      num2026: {
+        kind: "about",
+        kicker: "EDUCATION · MUT",
+        title: "2023–2026",
+        desc: "Diploma in Public Management at Mangosuthu University of Technology (2023-2026).",
+        cta: "Click to read full CV"
+      },
+      num11: {
+        kind: "about",
+        kicker: "CORE INDEX",
+        title: "11 Pillars",
+        desc: "Public management, supply chain management, public finance, end user computing, and research credentials.",
+        cta: "Click to read full CV"
+      },
+      process: {
+        kind: "about",
+        kicker: "WORK PROCESS",
+        title: "Audit & Deliver",
+        desc: "Research, audit, structure, deliver—driving operational efficiency and transparent service delivery.",
+        cta: "Click to read full CV"
+      },
+      skills: {
+        kind: "about",
+        kicker: "SKILLS & REMOTE TOOLS",
+        title: "Core Capabilities",
+        desc: "MS Office Suite (Excel, Word), Google Workspace, Teams, Zoom, Blackboard, Async Collaboration, and Public Management.",
+        cta: "Click to read full CV"
+      },
+      contact: {
+        kind: "contact",
+        kicker: "LET'S CONNECT",
+        title: "Londiwe Hlongwa",
+        desc: "Umlazi, Durban South Africa · hlongwalondiwe14@gmail.com · +27 71 495 5045.",
+        cta: "Click to email me ↗"
+      }
+    };
+
+    /* ==========================================================================
+       02 / POSTER TEMPLATE RENDERERS (ALL 10 VISUAL STYLES)
+       ========================================================================== */
+    function stickerPatternSVG() {
+      return `
+        <svg class="sticker-bg" viewBox="0 0 280 124" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M22 24C34 10 56 14 60 29C64 44 46 56 31 51C16 46 10 38 22 24Z" fill="#3fd13f"/>
+          <circle cx="42" cy="33" r="14" fill="#ffffff" stroke="#0d0d0d" stroke-width="2"/>
+          <path d="M37 38L47 28M47 28H39M47 28V36" stroke="#0d0d0d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <g transform="translate(226, 26)">
+            <circle cx="0" cy="-9" r="6" fill="#ff8fc8" stroke="#0d0d0d" stroke-width="1.6"/>
+            <circle cx="9" cy="0" r="6" fill="#ff8fc8" stroke="#0d0d0d" stroke-width="1.6"/>
+            <circle cx="0" cy="9" r="6" fill="#ff8fc8" stroke="#0d0d0d" stroke-width="1.6"/>
+            <circle cx="-9" cy="0" r="6" fill="#ff8fc8" stroke="#0d0d0d" stroke-width="1.6"/>
+            <circle cx="0" cy="0" r="6" fill="#ffe23a" stroke="#0d0d0d" stroke-width="1.6"/>
+            <path d="M-2.5 0L-0.5 2L3 -2" stroke="#0d0d0d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <g transform="translate(18, 72)">
+            <rect x="0" y="3" width="28" height="34" rx="5" fill="#ffffff" stroke="#0d0d0d" stroke-width="2"/>
+            <rect x="8" y="0" width="12" height="6" rx="2" fill="#ffe23a" stroke="#0d0d0d" stroke-width="1.6"/>
+            <line x1="6" y1="14" x2="22" y2="14" stroke="#0d0d0d" stroke-width="2" stroke-linecap="round"/>
+            <line x1="6" y1="21" x2="22" y2="21" stroke="#0d0d0d" stroke-width="2" stroke-linecap="round"/>
+            <line x1="6" y1="28" x2="16" y2="28" stroke="#2f8f4e" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          <g transform="translate(126, 10)">
+            <rect x="0" y="8" width="6" height="18" rx="2" fill="#ff3b1f" stroke="#0d0d0d" stroke-width="1.2"/>
+            <rect x="9" y="2" width="6" height="24" rx="2" fill="#2d5bff" stroke="#0d0d0d" stroke-width="1.2"/>
+            <rect x="18" y="5" width="6" height="21" rx="2" fill="#3fd13f" stroke="#0d0d0d" stroke-width="1.2"/>
+          </g>
+          <g transform="translate(234, 92)">
+            <circle cx="0" cy="0" r="15" fill="#ffe23a" stroke="#0d0d0d" stroke-width="2"/>
+            <ellipse cx="0" cy="0" rx="7" ry="15" stroke="#0d0d0d" stroke-width="1.6"/>
+            <line x1="-15" y1="0" x2="15" y2="0" stroke="#0d0d0d" stroke-width="1.6"/>
+          </g>
+        </svg>
+      `;
+    }
+
+    function editorialArtSVG(variant) {
+      if (variant === "umlazi") {
+        return `
+          <svg class="photo-art" viewBox="0 0 280 124" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="280" height="124" fill="#171922"/>
+            <circle cx="220" cy="36" r="54" fill="#2d5bff" opacity="0.88"/>
+            <path d="M0 95 Q 70 45, 145 78 T 280 52 L 280 124 L 0 124 Z" fill="#2f8f4e"/>
+            <rect x="20" y="16" width="120" height="22" rx="11" fill="#ffe23a"/>
+            <text x="30" y="30" fill="#0d0d0d" font-family="sans-serif" font-weight="800" font-size="9">UMLAZI · DURBAN</text>
+          </svg>
+        `;
+      }
+      return `
+        <svg class="photo-art" viewBox="0 0 280 124" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="280" height="124" fill="#181b24"/>
+          <rect x="20" y="14" width="114" height="72" rx="10" fill="#2f8f4e"/>
+          <rect x="146" y="20" width="114" height="66" rx="10" fill="#ff6a1f"/>
+          <circle cx="140" cy="52" r="26" fill="#f4ecdc" stroke="#0d0d0d" stroke-width="3"/>
+          <path d="M131 52L137 58L150 45" stroke="#0d0d0d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      `;
+    }
+
+    function renderPosterHTML(style, cfg) {
+      switch (style) {
+        case "typestack":
+          return `
+            <div class="poster-surface p-typestack">
+              <span class="ts-line">${cfg.word}</span>
+              <span class="ts-line">${cfg.word}</span>
+              <span class="ts-line">${cfg.word}</span>
+              <span class="ts-line">${cfg.word}</span>
+              <span class="ts-dot" style="background:${cfg.dot || '#ff3b1f'}"></span>
+            </div>
+          `;
+        case "flame":
+          return `
+            <div class="poster-surface p-flame">
+              <span class="fl-top">${cfg.top}</span>
+              <span class="fl-title">${cfg.word}</span>
+            </div>
+          `;
+        case "stickers":
+          return `
+            <div class="poster-surface p-stickers">
+              ${stickerPatternSVG()}
+              <span class="st-pill">${cfg.pill}</span>
+            </div>
+          `;
+        case "event":
+          return `
+            <div class="poster-surface p-event" style="background:${cfg.bg || '#ff6a1f'}">
+              <div class="ev-bar"><span>${cfg.barLeft}</span><span>${cfg.barRight}</span></div>
+              <div class="ev-body">
+                <div class="ev-line">${cfg.lines[0]}</div>
+                <div class="ev-line">${cfg.lines[1]}</div>
+                <div class="ev-line">${cfg.lines[2]}</div>
+                <div class="ev-line">${cfg.lines[3]}</div>
+              </div>
+            </div>
+          `;
+        case "brand":
+          return `
+            <div class="poster-surface p-brand">
+              <div class="br-top" style="background:${cfg.bg || '#2d5bff'}">
+                <span class="br-word">${cfg.word}</span>
+              </div>
+              <div class="br-bottom">
+                <span class="br-kicker">${cfg.kicker}</span>
+                <span class="br-serif">${cfg.serif}</span>
+              </div>
+            </div>
+          `;
+        case "photo":
+          return `
+            <div class="poster-surface p-photo">
+              ${editorialArtSVG(cfg.variant)}
+              <div class="ph-grad">
+                <div class="ph-tag">${cfg.tag}</div>
+                <div class="ph-cap">${cfg.cap}</div>
+              </div>
+            </div>
+          `;
+        case "serif":
+          return `
+            <div class="poster-surface p-serif" style="background:${cfg.bg || '#f4ecdc'}">
+              <span class="sr-label">${cfg.label}</span>
+              <span class="sr-title">${cfg.title}</span>
+            </div>
+          `;
+        case "number":
+          return `
+            <div class="poster-surface p-number" style="background:${cfg.bg || '#2d5bff'}">
+              <span class="num-big">${cfg.num}</span>
+              <span class="num-label">${cfg.label}</span>
+            </div>
+          `;
+        case "ticket":
+          return `
+            <div class="poster-surface p-ticket">
+              <div class="tk-inner">
+                <div class="tk-top"><span>Nº ${cfg.no}</span><span>↗</span></div>
+                <div class="tk-title">${cfg.title}</div>
+              </div>
+            </div>
+          `;
+        case "skills":
+          return `
+            <div class="poster-surface p-skills">
+              <div class="sk-wrap">
+                ${cfg.tags.map(t => `<span class="sk-pill">${t}</span>`).join("")}
+              </div>
+            </div>
+          `;
+        default:
+          return "";
+      }
+    }
+
+    /* ==========================================================================
+       03 / 22-ROW RIBBON BLUEPRINT (ALL 11 EXACT ITEMS + SPECIAL TILES)
+       ========================================================================== */
+    const RIBBON_ROWS = [
+      // Row 0: 01 Public management (Wide)
+      [
+        {
+          projectIndex: 0,
+          poster: renderPosterHTML("typestack", { word: "PUBLIC MGMT", dot: "#ff3b1f" })
+        }
+      ],
+      // Row 1: 02 Supply chain management (Wide)
+      [
+        {
+          projectIndex: 1,
+          poster: renderPosterHTML("brand", {
+            bg: "#2f8f4e",
+            word: "SUPPLY CHAIN",
+            kicker: "02 · PROCUREMENT & AUDIT",
+            serif: "Compliance & bottleneck analysis"
+          })
+        }
+      ],
+      // Row 2: 03 public finance (Wide)
+      [
+        {
+          projectIndex: 2,
+          poster: renderPosterHTML("flame", { top: "03 · ACCOUNTABILITY & BUDGET", word: "PUBLIC FINANCE" })
+        }
+      ],
+      // Row 3: 04 end user computing + About (Two Half Tiles)
+      [
+        {
+          projectIndex: 3,
+          poster: renderPosterHTML("serif", { bg: "#ff8fc8", label: "04 · DIGITAL", title: "End User Comp" })
+        },
+        {
+          special: SPECIAL_TILES.about,
+          poster: renderPosterHTML("photo", { variant: "umlazi", tag: "UMLAZI · DURBAN", cap: "Londiwe Hlongwa" })
+        }
+      ],
+      // Row 4: 05 remote collaboration (Wide)
+      [
+        {
+          projectIndex: 4,
+          poster: renderPosterHTML("event", {
+            bg: "#2d5bff",
+            barLeft: "05 · REMOTE",
+            barRight: "CLOUD & ASYNC",
+            lines: ["REMOTE COLLAB", "CLOUD TEAMWORK", "ASYNC FLOWS", "VIRTUAL PRESENT"]
+          })
+        }
+      ],
+      // Row 5: 06 Microsoft Office + 07 Teams (Two Half Tiles)
+      [
+        {
+          projectIndex: 5,
+          poster: renderPosterHTML("stickers", { pill: "MS OFFICE" })
+        },
+        {
+          projectIndex: 6,
+          poster: renderPosterHTML("ticket", { no: "007", title: "TEAMS & LMS" })
+        }
+      ],
+      // Row 6: 08 Fundamentals of Research (Wide)
+      [
+        {
+          projectIndex: 7,
+          poster: renderPosterHTML("typestack", { word: "RESEARCH", dot: "#ffe23a" })
+        }
+      ],
+      // Row 7: 09 Project management + Process (Two Half Tiles)
+      [
+        {
+          projectIndex: 8,
+          poster: renderPosterHTML("brand", {
+            bg: "#ff6a1f",
+            word: "PROJECT MGMT",
+            kicker: "09 · EXECUTION",
+            serif: "Prioritization & planning"
+          })
+        },
+        {
+          special: SPECIAL_TILES.process,
+          poster: renderPosterHTML("serif", { bg: "#f4ecdc", label: "PROCESS", title: "Audit & Deliver" })
+        }
+      ],
+      // Row 8: 10 MUT diploma 2026 (Wide)
+      [
+        {
+          projectIndex: 9,
+          poster: renderPosterHTML("flame", { top: "10 · MANGOSUTHU UNIV OF TECH", word: "MUT DIPLOMA 2026" })
+        }
+      ],
+      // Row 9: Number 2026 + 11 Research Credentials (Two Half Tiles)
+      [
+        {
+          special: SPECIAL_TILES.num2026,
+          poster: renderPosterHTML("number", { bg: "#2d5bff", num: "2026", label: "MUT · 2023–2026" })
+        },
+        {
+          projectIndex: 10,
+          poster: renderPosterHTML("serif", { bg: "#ffe23a", label: "11 · PROJECTS", title: "Research Creds" })
+        }
+      ],
+      // Row 10: Skills Tile (Wide)
+      [
+        {
+          special: SPECIAL_TILES.skills,
+          poster: renderPosterHTML("skills", {
+            tags: ["MS Office", "Excel & Word", "Google Workspace", "Teams & Zoom", "Blackboard", "Async Tools", "Communication", "Critical Thinking", "Public Mgmt"]
+          })
+        }
+      ],
+      // Row 11: 01 Public management Encore (Wide)
+      [
+        {
+          projectIndex: 0,
+          poster: renderPosterHTML("event", {
+            bg: "#3fd13f",
+            barLeft: "01 · GOVERNANCE",
+            barRight: "SERVICE DELIVERY",
+            lines: ["PUBLIC ADMIN", "SERVICE FLOW", "GOVERNANCE", "TRANSPARENCY"]
+          })
+        }
+      ],
+      // Row 12: 02 Supply chain management Encore (Wide)
+      [
+        {
+          projectIndex: 1,
+          poster: renderPosterHTML("stickers", { pill: "SUPPLY CHAIN" })
+        }
+      ],
+      // Row 13: 03 public finance + 04 end user computing (Two Half Tiles)
+      [
+        {
+          projectIndex: 2,
+          poster: renderPosterHTML("number", { bg: "#ff3b1f", num: "03", label: "PUBLIC FINANCE" })
+        },
+        {
+          projectIndex: 3,
+          poster: renderPosterHTML("typestack", { word: "EUC SUITE", dot: "#2d5bff" })
+        }
+      ],
+      // Row 14: 05 remote collaboration Encore (Wide)
+      [
+        {
+          projectIndex: 4,
+          poster: renderPosterHTML("brand", {
+            bg: "#2d5bff",
+            word: "REMOTE WORK",
+            kicker: "05 · COLLABORATION",
+            serif: "Cloud teamwork & virtual decks"
+          })
+        }
+      ],
+      // Row 15: 06 Microsoft Office + 08 Fundamentals of Research (Two Half Tiles)
+      [
+        {
+          projectIndex: 5,
+          poster: renderPosterHTML("photo", { variant: "audit", tag: "06 · EXCEL & WORD", cap: "MS Office" })
+        },
+        {
+          projectIndex: 7,
+          poster: renderPosterHTML("ticket", { no: "008", title: "RESEARCH" })
+        }
+      ],
+      // Row 16: 07 Teams Encore (Wide)
+      [
+        {
+          projectIndex: 6,
+          poster: renderPosterHTML("event", {
+            bg: "#ffe23a",
+            barLeft: "07 · VIRTUAL",
+            barRight: "COLLABORATION",
+            lines: ["TEAMS & ZOOM", "BLACKBOARD", "HYBRID SYNC", "LMS WORKFLOWS"]
+          })
+        }
+      ],
+      // Row 17: 09 Project management + Number 11 (Two Half Tiles)
+      [
+        {
+          projectIndex: 8,
+          poster: renderPosterHTML("serif", { bg: "#ff8fc8", label: "09 · PLANNING", title: "Project Mgmt" })
+        },
+        {
+          special: SPECIAL_TILES.num11,
+          poster: renderPosterHTML("number", { bg: "#2f8f4e", num: "11", label: "CORE ITEMS" })
+        }
+      ],
+      // Row 18: 10 MUT diploma 2026 Encore (Wide)
+      [
+        {
+          projectIndex: 9,
+          poster: renderPosterHTML("typestack", { word: "MUT 2026", dot: "#3fd13f" })
+        }
+      ],
+      // Row 19: 11 Research Credentials Encore (Wide)
+      [
+        {
+          projectIndex: 10,
+          poster: renderPosterHTML("brand", {
+            bg: "#ff6a1f",
+            word: "RESEARCH RECS",
+            kicker: "11 · ACADEMIC PROJECTS",
+            serif: "Public finance & supply chain studies"
+          })
+        }
+      ],
+      // Row 20: 02 Supply chain + 04 end user computing (Two Half Tiles)
+      [
+        {
+          projectIndex: 1,
+          poster: renderPosterHTML("ticket", { no: "002", title: "PROCUREMENT" })
+        },
+        {
+          projectIndex: 3,
+          poster: renderPosterHTML("stickers", { pill: "SPREADSHEETS" })
+        }
+      ],
+      // Row 21: Contact Wide Banner
+      [
+        {
+          special: SPECIAL_TILES.contact,
+          poster: renderPosterHTML("flame", { top: "UMLAZI · DURBAN · SA", word: "LET'S TALK ↗" })
+        }
+      ]
+    ];
+
+    /* ==========================================================================
+       04 / DOM REFERENCES & STATE
+       ========================================================================== */
+    const ROW_COUNT = 22;
+    const STEP_DEG = 360 / ROW_COUNT;
+    const RING_RADIUS = (22 * 130) / (2 * Math.PI);
+    const CALM_SPEED = 7;
+    const INTRO_SPEED = 160;
+    const DRAG_THRESHOLD_PX = 6;
+
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isTouchDevice = () => window.matchMedia("(pointer: coarse)").matches || window.innerWidth <= 768;
+
+    const stageEl = document.getElementById("stage");
+    const tiltEl = document.getElementById("ribbon-tilt");
+    const rotorEl = document.getElementById("ribbon-rotor");
+    const frameEl = document.getElementById("frame");
+    const hoverCardEl = document.getElementById("hover-card");
+
+    const nowIndexEl = document.getElementById("now-index");
+    const nowTitleEl = document.getElementById("now-title");
+    const nowDescEl = document.getElementById("now-desc");
+    const nowMetaEl = document.getElementById("now-meta");
+    const nowProjectBtn = document.getElementById("now-project-btn");
+
+    const projectDialog = document.getElementById("project-dialog");
+    const workDialog = document.getElementById("work-dialog");
+    const aboutDialog = document.getElementById("about-dialog");
+
+    let angle = 0;
+    let angularVelocity = prefersReducedMotion ? 0 : INTRO_SPEED;
+    let lastTimestamp = null;
+    let activeProjectIndex = 0;
+
+    // Pointer / Drag state
+    let isPointerDown = false;
+    let dragPointerId = null;
+    let dragStartY = 0;
+    let dragLastY = 0;
+    let dragLastTime = 0;
+    let hasDragged = false;
+    let pointerX = -9999;
+    let pointerY = -9999;
+    let hoveredTileEl = null;
+    let lastOpenedTrigger = null;
+
+    const rowElements = [];
+    const tileMetaMap = new WeakMap();
+
+    /* ==========================================================================
+       05 / BUILD 22-ROW 3D RIBBON & VIEWPORT SCALING
+       ========================================================================== */
+    function buildRibbonDOM() {
+      rotorEl.innerHTML = "";
+      rowElements.length = 0;
+
+      RIBBON_ROWS.forEach((rowTiles, i) => {
+        const rowEl = document.createElement("div");
+        rowEl.className = "ribbon-row";
+        rowEl.dataset.rowIndex = String(i);
+
+        const baseRotX = -i * STEP_DEG;
+        rowEl.style.transform = `rotateX(${baseRotX}deg) translateZ(${RING_RADIUS}px)`;
+
+        rowTiles.forEach((tileCfg, colIdx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tile";
+          btn.innerHTML = tileCfg.poster;
+
+          let meta;
+          if (typeof tileCfg.projectIndex === "number") {
+            const proj = PROJECTS[tileCfg.projectIndex];
+            meta = {
+              type: "project",
+              project: proj,
+              projectIndex: tileCfg.projectIndex,
+              posterHTML: tileCfg.poster,
+              kicker: proj.category,
+              title: proj.title,
+              desc: proj.shortDesc,
+              cta: "Click to open the build ↗"
+            };
+            btn.setAttribute("aria-label", `${proj.num} ${proj.title}: ${proj.shortDesc}`);
+          } else {
+            const sp = tileCfg.special;
+            meta = {
+              type: sp.kind,
+              posterHTML: tileCfg.poster,
+              kicker: sp.kicker,
+              title: sp.title,
+              desc: sp.desc,
+              cta: sp.cta
+            };
+            btn.setAttribute("aria-label", `${sp.title} — ${sp.desc}`);
+          }
+
+          btn.dataset.row = String(i);
+          btn.dataset.col = String(colIdx);
+          tileMetaMap.set(btn, meta);
+
+          btn.addEventListener("click", (ev) => {
+            if (hasDragged) {
+              ev.preventDefault();
+              return;
+            }
+            handleTileActivate(btn, meta);
+          });
+
+          btn.addEventListener("focus", () => {
+            const targetAngle = i * STEP_DEG;
+            const delta = ((targetAngle - angle + 540) % 360) - 180;
+            angle += delta;
+            angularVelocity = 0;
+            updateFrontProjectReadout();
+          });
+
+          rowEl.appendChild(btn);
+        });
+
+        rotorEl.appendChild(rowEl);
+        rowElements.push(rowEl);
+      });
+    }
+
+    function updateRibbonScale() {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const isPhone = vw <= 768;
+
+      const ribbonUnscaledHeight = 2 * RING_RADIUS + 124;
+      const ribbonUnscaledWidth = 340;
+
+      if (isPhone) {
+        const scaleByHeight = (vh * 0.50) / ribbonUnscaledHeight;
+        const scaleByWidth = (vw * 0.92) / ribbonUnscaledWidth;
+        const s = Math.max(0.32, Math.min(scaleByHeight, scaleByWidth));
+        document.documentElement.style.setProperty("--ribbon-scale", s.toFixed(4));
+        tiltEl.style.transform = `scale(${s}) rotateZ(-6deg) rotateY(20deg)`;
+        stageEl.style.top = "3%";
+      } else {
+        const maxWidthFrac = vw < 1100 ? 0.50 : 0.40;
+        const scaleByHeight = (vh * 0.74) / ribbonUnscaledHeight;
+        const scaleByWidth = (vw * maxWidthFrac) / ribbonUnscaledWidth;
+        const s = Math.max(0.38, Math.min(scaleByHeight, scaleByWidth, 1.05));
+        document.documentElement.style.setProperty("--ribbon-scale", s.toFixed(4));
+        tiltEl.style.transform = `scale(${s}) rotateZ(-10deg) rotateY(32deg)`;
+        stageEl.style.top = "0%";
+      }
+    }
+
+    /* ==========================================================================
+       06 / SHADING, FRONT PROJECT COUNTER & HOVER POP-UP
+       ========================================================================== */
+    function updateRowShading() {
+      const normRotor = ((angle % 360) + 360) % 360;
+      for (let i = 0; i < ROW_COUNT; i++) {
+        const rowWorldAngle = (((-i * STEP_DEG + normRotor) % 360) + 360) % 360;
+        const signedAngle = rowWorldAngle > 180 ? rowWorldAngle - 360 : rowWorldAngle;
+        const absAngle = Math.abs(signedAngle);
+
+        let brightness = 1;
+        if (absAngle <= 52) {
+          brightness = 1;
+        } else if (absAngle <= 125) {
+          const t = (absAngle - 52) / (125 - 52);
+          brightness = 1 - 0.20 * t;
+        } else {
+          const t = Math.min(1, (absAngle - 125) / 55);
+          brightness = 0.80 - 0.06 * t;
+        }
+
+        rowElements[i].style.filter = `brightness(${brightness.toFixed(3)})`;
+      }
+    }
+
+    function updateFrontProjectReadout() {
+      const normAngle = ((angle % 360) + 360) % 360;
+      const closestRow = Math.round(normAngle / STEP_DEG) % ROW_COUNT;
+
+      let foundProjIndex = activeProjectIndex;
+      for (let offset = 0; offset < ROW_COUNT; offset++) {
+        const candidateRow = (closestRow + offset) % ROW_COUNT;
+        const tilesInRow = RIBBON_ROWS[candidateRow];
+        const firstProjTile = tilesInRow.find(t => typeof t.projectIndex === "number");
+        if (firstProjTile) {
+          foundProjIndex = firstProjTile.projectIndex;
+          break;
+        }
+      }
+
+      if (foundProjIndex !== activeProjectIndex) {
+        activeProjectIndex = foundProjIndex;
+        const proj = PROJECTS[activeProjectIndex];
+
+        nowMetaEl.classList.add("is-swapping");
+        window.setTimeout(() => {
+          nowIndexEl.textContent = proj.num;
+          nowTitleEl.textContent = proj.title;
+          nowDescEl.textContent = proj.shortDesc;
+          nowMetaEl.classList.remove("is-swapping");
+        }, 120);
+      }
+    }
+
+    function positionHoverCard(clientX, clientY) {
+      const cardW = 300;
+      const cardH = hoverCardEl.offsetHeight || 270;
+      const offset = 18;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      let x = clientX + offset;
+      let y = clientY + offset;
+
+      if (x + cardW > vw - 14) {
+        x = clientX - cardW - offset;
+      }
+      if (y + cardH > vh - 14) {
+        y = clientY - cardH - offset;
+      }
+
+      x = Math.max(14, Math.min(vw - cardW - 14, x));
+      y = Math.max(14, Math.min(vh - cardH - 14, y));
+
+      hoverCardEl.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0) scale(1)`;
+    }
+
+    function syncHoveredTileUnderCursor() {
+      if (isTouchDevice() || isPointerDown || anyDialogOpen()) {
+        clearHoveredTile();
+        return;
+      }
+
+      if (pointerX < 0 || pointerY < 0) {
+        clearHoveredTile();
+        return;
+      }
+
+      const elAtPoint = document.elementFromPoint(pointerX, pointerY);
+      const tileBtn = elAtPoint ? elAtPoint.closest(".tile") : null;
+
+      if (tileBtn && tileMetaMap.has(tileBtn)) {
+        const meta = tileMetaMap.get(tileBtn);
+        if (hoveredTileEl !== tileBtn) {
+          if (hoveredTileEl) hoveredTileEl.classList.remove("is-hovered");
+          hoveredTileEl = tileBtn;
+          hoveredTileEl.classList.add("is-hovered");
+
+          document.getElementById("hc-poster").innerHTML = meta.posterHTML;
+          document.getElementById("hc-kicker").textContent = meta.kicker;
+          document.getElementById("hc-title").textContent = meta.title;
+          document.getElementById("hc-desc").textContent = meta.desc;
+          document.getElementById("hc-pill").textContent = meta.cta;
+          hoverCardEl.classList.add("is-visible");
+        }
+        positionHoverCard(pointerX, pointerY);
+      } else {
+        clearHoveredTile();
+      }
+    }
+
+    function clearHoveredTile() {
+      if (hoveredTileEl) {
+        hoveredTileEl.classList.remove("is-hovered");
+        hoveredTileEl = null;
+      }
+      hoverCardEl.classList.remove("is-visible");
+    }
+
+    /* ==========================================================================
+       07 / ANIMATION LOOP & MOTION PHYSICS
+       ========================================================================== */
+    function anyDialogOpen() {
+      return projectDialog.open || workDialog.open || aboutDialog.open;
+    }
+
+    function tick(timestamp) {
+      if (lastTimestamp === null) lastTimestamp = timestamp;
+      const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+      lastTimestamp = timestamp;
+
+      const focusedTile = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains("tile");
+      const dialogOpen = anyDialogOpen();
+
+      if (!isPointerDown) {
+        if (prefersReducedMotion || dialogOpen || focusedTile) {
+          angularVelocity = 0;
+        } else if (hoveredTileEl) {
+          angularVelocity += (0.35 - angularVelocity) * Math.min(1, dt * 8);
+        } else {
+          angularVelocity += (CALM_SPEED - angularVelocity) * Math.min(1, dt * 2.4);
+        }
+
+        angle += angularVelocity * dt;
+      }
+
+      rotorEl.style.transform = `rotateX(${angle.toFixed(3)}deg)`;
+      updateRowShading();
+      updateFrontProjectReadout();
+      syncHoveredTileUnderCursor();
+
+      window.requestAnimationFrame(tick);
+    }
+
+    /* ==========================================================================
+       08 / POINTER DRAG, TOUCH & KEYBOARD CONTROLS
+       ========================================================================== */
+    function onPointerDown(e) {
+      if (anyDialogOpen()) return;
+      if (e.target.closest("header") || e.target.closest("dialog")) return;
+
+      isPointerDown = true;
+      dragPointerId = e.pointerId;
+      dragStartY = e.clientY;
+      dragLastY = e.clientY;
+      dragLastTime = performance.now();
+      hasDragged = false;
+      angularVelocity = 0;
+    }
+
+    function onPointerMove(e) {
+      pointerX = e.clientX;
+      pointerY = e.clientY;
+
+      if (!isPointerDown || e.pointerId !== dragPointerId) return;
+
+      const dyFromStart = Math.abs(e.clientY - dragStartY);
+      if (dyFromStart > DRAG_THRESHOLD_PX) {
+        hasDragged = true;
+        clearHoveredTile();
+      }
+
+      const now = performance.now();
+      const dt = Math.max(0.008, (now - dragLastTime) / 1000);
+      const stepDeltaY = e.clientY - dragLastY;
+      const degDelta = stepDeltaY * 0.28;
+
+      angle += degDelta;
+      angularVelocity = Math.max(-420, Math.min(420, degDelta / dt));
+
+      dragLastY = e.clientY;
+      dragLastTime = now;
+    }
+
+    function onPointerUp(e) {
+      if (!isPointerDown || e.pointerId !== dragPointerId) return;
+      isPointerDown = false;
+      dragPointerId = null;
+
+      window.setTimeout(() => {
+        hasDragged = false;
+      }, 40);
+    }
+
+    window.addEventListener("pointerdown", onPointerDown, { passive: true });
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerup", onPointerUp, { passive: true });
+    window.addEventListener("pointercancel", onPointerUp, { passive: true });
+
+    window.addEventListener("keydown", (e) => {
+      if (anyDialogOpen()) return;
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        angularVelocity = 0;
+        angle += STEP_DEG;
+        updateFrontProjectReadout();
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        angularVelocity = 0;
+        angle -= STEP_DEG;
+        updateFrontProjectReadout();
+      }
+    });
+
+    /* ==========================================================================
+       09 / CLICKS & NATIVE <DIALOG> MANAGEMENT
+       ========================================================================== */
+    function getPosterForProject(projIndex) {
+      for (const row of RIBBON_ROWS) {
+        for (const t of row) {
+          if (t.projectIndex === projIndex) return t.poster;
+        }
+      }
+      return RIBBON_ROWS[0][0].poster;
+    }
+
+    function openProjectDialog(project, triggerEl) {
+      lastOpenedTrigger = triggerEl || document.activeElement;
+      const idx = PROJECTS.indexOf(project);
+      const posterHTML = getPosterForProject(idx);
+
+      document.getElementById("dlg-proj-kicker").textContent = `${project.category} / 11`;
+      document.getElementById("dlg-proj-poster").innerHTML = posterHTML;
+      document.getElementById("dlg-proj-title").textContent = project.title;
+      document.getElementById("dlg-proj-summary").textContent = project.summary;
+
+      const listEl = document.getElementById("dlg-proj-deliverables");
+      listEl.innerHTML = project.deliverables.map(item => `<li>${item}</li>`).join("");
+
+      const tagsEl = document.getElementById("dlg-proj-tags");
+      tagsEl.innerHTML = project.tags.map(tag => `<span class="meta-tag">${tag}</span>`).join("");
+
+      const actionLink = document.getElementById("dlg-proj-action");
+      actionLink.href = `mailto:${EMAIL}?subject=${encodeURIComponent("Inquiry: " + project.title + " — Londiwe Hlongwa")}`;
+
+      clearHoveredTile();
+      if (!projectDialog.open) {
+        projectDialog.showModal();
+      }
+    }
+
+    function openWorkDialog(triggerEl) {
+      lastOpenedTrigger = triggerEl || document.activeElement;
+      const listContainer = document.getElementById("work-list");
+      listContainer.innerHTML = "";
+
+      PROJECTS.forEach((proj) => {
+        const rowBtn = document.createElement("button");
+        rowBtn.type = "button";
+        rowBtn.className = "work-item";
+        rowBtn.innerHTML = `
+          <span class="work-num">${proj.num}</span>
+          <span>
+            <div class="work-name">${proj.title}</div>
+            <div class="work-sub">${proj.shortDesc}</div>
+          </span>
+          <span class="work-arrow">↗</span>
+        `;
+        rowBtn.addEventListener("click", () => {
+          workDialog.close();
+          openProjectDialog(proj, rowBtn);
+        });
+        listContainer.appendChild(rowBtn);
+      });
+
+      clearHoveredTile();
+      if (!workDialog.open) {
+        workDialog.showModal();
+      }
+    }
+
+    function openAboutDialog(triggerEl) {
+      lastOpenedTrigger = triggerEl || document.activeElement;
+      clearHoveredTile();
+      if (!aboutDialog.open) {
+        aboutDialog.showModal();
+      }
+    }
+
+    function handleTileActivate(tileBtn, meta) {
+      if (meta.type === "contact") {
+        window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent("Hello Londiwe Hlongwa")}`;
+        return;
+      }
+      if (meta.type === "about") {
+        openAboutDialog(tileBtn);
+        return;
+      }
+      if (meta.type === "project" && meta.project) {
+        if (!isTouchDevice()) {
+          openProjectDialog(meta.project, tileBtn);
+        } else {
+          openProjectDialog(meta.project, tileBtn);
+        }
+      }
+    }
+
+    // Attach dialog close behaviors (X button, Close button, backdrop click, Escape)
+    document.querySelectorAll("dialog").forEach((dlg) => {
+      dlg.addEventListener("click", (e) => {
+        if (e.target === dlg) {
+          dlg.close();
+        }
+      });
+      dlg.addEventListener("close", () => {
+        if (lastOpenedTrigger && typeof lastOpenedTrigger.focus === "function") {
+          lastOpenedTrigger.focus();
+          lastOpenedTrigger = null;
+        }
+      });
+    });
+
+    document.querySelectorAll("[data-close-dialog]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const parentDlg = btn.closest("dialog");
+        if (parentDlg) parentDlg.close();
+      });
+    });
+
+    document.getElementById("dlg-view-all-btn").addEventListener("click", () => {
+      projectDialog.close();
+      openWorkDialog(document.getElementById("nav-work-btn"));
+    });
+
+    document.getElementById("nav-work-btn").addEventListener("click", (e) => {
+      openWorkDialog(e.currentTarget);
+    });
+
+    document.getElementById("nav-about-btn").addEventListener("click", (e) => {
+      openAboutDialog(e.currentTarget);
+    });
+
+    nowProjectBtn.addEventListener("click", () => {
+      openProjectDialog(PROJECTS[activeProjectIndex], nowProjectBtn);
+    });
+
+    document.getElementById("logo-home-link").addEventListener("click", (e) => {
+      e.preventDefault();
+      angle = 0;
+      angularVelocity = prefersReducedMotion ? 0 : 45;
+      updateFrontProjectReadout();
+    });
+
+    /* ==========================================================================
+       10 / INITIALIZATION & RESIZE
+       ========================================================================== */
+    function syncResponsiveLabels() {
+      const hintEl = document.getElementById("footer-hint");
+      if (window.innerWidth <= 768) {
+        hintEl.textContent = "SWIPE to spin · TAP a tile";
+      } else {
+        hintEl.textContent = "DRAG to spin · HOVER to peek · CLICK to open";
+      }
+    }
+
+    buildRibbonDOM();
+    updateRibbonScale();
+    syncResponsiveLabels();
+    updateRowShading();
+
+    window.addEventListener("resize", () => {
+      updateRibbonScale();
+      syncResponsiveLabels();
+    });
+
+    window.requestAnimationFrame(() => {
+      stageEl.classList.add("is-ready");
+      frameEl.classList.add("is-loaded");
+      window.requestAnimationFrame(tick);
+    });
+  </script>
+</body>
+</html>
